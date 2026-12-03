@@ -106,3 +106,32 @@ fn test_run_many() {
         assert_eq!(*c, 3);
     }
 }
+
+#[test]
+fn test_drop() {
+    let completed: Arc<Mutex<u32>> = Arc::new(Mutex::new(0u32));
+    {
+        let mut wp = WorkerPool::new(2);
+
+        let completed_clone = Arc::clone(&completed);
+        assert!(wp.submit(move || {
+            {
+                let mut c = completed_clone.lock().unwrap();
+                *c += 1;
+            }
+        }).is_ok());
+
+        let completed_clone2 = Arc::clone(&completed);
+        assert!(wp.submit(move || {
+            {
+                let mut c = completed_clone2.lock().unwrap();
+                *c += 1;
+            }
+        }).is_ok());
+    }
+    {
+        let completed_check = Arc::clone(&completed);
+        let c = completed_check.lock().unwrap();
+        assert_eq!(*c, 2);
+    }
+}
