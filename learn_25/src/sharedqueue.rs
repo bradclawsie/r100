@@ -4,13 +4,15 @@ use std::thread;
 
 pub struct QueueState<T> {
     q: VecDeque<T>,
+    capacity: usize,
     closed: bool,
 }
 
 impl<T> QueueState<T> {
     pub fn new(capacity: usize) -> Self {
         Self {
-            q: VecDeque::with_capacity(capacity),
+            q: VecDeque::new(),
+            capacity,
             closed: false,
         }
     }
@@ -59,8 +61,11 @@ impl<T> SharedQueue<T> {
         if qs.closed {
             return Err(PushError::Closed{rejected:item});
         }
-        if qs.q.len() == qs.q.capacity() {
-            return Err(PushError::AtCapacity{rejected:item});
+        while qs.q.len() == qs.capacity && !qs.closed {
+            qs = cvar.wait(qs).unwrap();
+        }
+        if qs.closed {
+            return Err(PushError::Closed{rejected:item});
         }
         qs.q.push_back(item);
         cvar.notify_one();

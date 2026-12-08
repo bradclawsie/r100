@@ -13,7 +13,6 @@ fn test_push_pop() {
     let sq = SharedQueue::<u32>::new(2);
     assert!(sq.push(4).is_ok());
     assert!(sq.push(5).is_ok());
-    assert_eq!(sq.push(6), Err(PushError::AtCapacity{rejected: 6}));
     assert!(sq.pop().is_some_and(|x| x == 4));
     assert!(sq.pop().is_some_and(|x| x == 5));
     sq.close();
