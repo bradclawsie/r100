@@ -17,6 +17,7 @@ fn sample_issues() -> Vec<Issue> {
         Issue{id:1, title:"issue1".to_string(), closed:true},
         Issue{id:2, title:"issue2".to_string(), closed:false},
     ]
+
 }
 
 #[tokio::main]
@@ -34,8 +35,43 @@ async fn app_header(cx: &Cx) -> Result<impl View> {
     })
 }
 
+#[component]
+async fn issue_status(cx: &Cx, issue: &Issue) -> Result<impl View> {
+    Ok(view! {
+        (issue.closed.to_string())
+    })
+}
+
+#[component]
+async fn issue_row(cx: &Cx, issue: &Issue) -> Result<impl View> {
+    Ok(view!{
+        <li>(&issue.id) " - " (&issue.title) " (" issue_status(issue: issue) ")"</li>
+    })
+}
+
+#[component]
+async fn issue_list(cx: &Cx, issues: &[Issue]) -> Result<impl View> {
+    Ok(view!{
+        <ul>
+        for issue in issues {
+            issue_row(issue: &issue)
+        }
+        </ul>
+    })
+}
+
+#[component]
+async fn issue_summary(cx: &Cx, issues: &[Issue]) -> Result<impl View> {
+    let open_issues = issues.iter().filter(|x| !x.closed).count();
+    Ok(view!{
+        <p>"total issues:" (issues.len())</p>
+        <p>"open issues:" (open_issues)</p>
+    })
+} 
+
 #[page]
 async fn home(cx: &Cx) -> Result<impl View> {
+    let issues = sample_issues();
     Ok(view! {
         <!DOCTYPE html>
         <html>
@@ -44,15 +80,10 @@ async fn home(cx: &Cx) -> Result<impl View> {
         </head>
         <body>
         app_header()
-        let issues = sample_issues();
-        let open_issues = issues.iter().filter(|x| !x.closed).count();
-        <p>"total issues:" (issues.len())</p>
-        <p>"open issues:" (open_issues)</p>
-        <ul>
-        for issue in issues {
-            <li>(issue.id) "-" (issue.title) "(" (issue.closed.to_string()) ")"</li>
-        }
-        </ul>
+        issue_summary(issues: &issues)
+        <p>
+        issue_list(issues: &issues)
+        </p>
         </body>
         </html>
     })
