@@ -72,7 +72,7 @@ pub async fn issue_detail(cx: &Cx) -> Result<impl View> {
         <!DOCTYPE html>
         <html>
         <head>
-        <title>"Issue Tracker: Home"</title>
+        <title>"Issue Tracker: Issue " (id)</title>
         </head>
         <body>
         header()
