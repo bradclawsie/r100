@@ -56,12 +56,16 @@ pub async fn about(cx: &Cx) -> Result<impl View> {
 ))]
 pub async fn issue_detail(cx: &Cx) -> Result<impl View> {
     let id = *issue_id(cx)?;
-    let issue = find_issue(id, sample_issues()).ok_or_not_found()?;
+    let issues = sample_issues();
+    let issue = find_issue(id, &issues).ok_or_not_found()?;
+    let issue_id = issue.id;
+    let issue_title = issue.title.clone();
+    let issue_description = issue.description.clone();
     let status = issue.status();
     Ok(view! {
-        <h1>"Issue #" (issue.id)</h1>
-        <h2>(&issue.title)</h2>
-        <b>(&issue.description)</b>
+        <h1>"Issue #" (issue_id)</h1>
+        <h2>(issue_title)</h2>
+        <b>(issue_description)</b>
         <p>"Status:" (status)</p>
     })
 }
