@@ -1,6 +1,7 @@
 use topcoat::{
     Result,
     context::Cx,
+    metadata::{Metadata},
     router::{{error::RouterErrorExt}, href, page, path_param},
     view::{View, view},
 };
@@ -16,13 +17,6 @@ pub async fn home(cx: &Cx) -> Result<impl View> {
     let open_issues = issues.iter().filter(|x| !x.closed).count();
     let closed_issues = issues.len() - open_issues;
     Ok(view! {
-        <!DOCTYPE html>
-        <html>
-        <head>
-        <title>"Issue Tracker: Home"</title>
-        </head>
-        <body>
-        header()
         <h1>"Issue Tracker"</h1>
         <p>
         "Total issues:" (issues.len()) " - "
@@ -42,45 +36,30 @@ pub async fn home(cx: &Cx) -> Result<impl View> {
             " " (issue.status())</li>
         }
         </ul>
-        </body>
-        </html>
     })
 }
 
-#[page("/about")]
+#[page("/about", with(
+    Metadata::new().title("Issue Tracker: About")
+))]
 pub async fn about(cx: &Cx) -> Result<impl View> {
     Ok(view! {
-        <!DOCTYPE html>
-        <html>
-        <head>
-        <title>"Issue Tracker: About"</title>
-        </head>
-        <body>
-        header()
         <p>"Built by Brad and Codex."</p>
-        </body>
-        </html>
     })
 }
 
-#[page("/issues/{issue_id}")]
+#[page("/issues/{issue_id}", with(
+    Metadata::new()
+    .title("Issue Tracker: Issue ...")
+)  )]
 pub async fn issue_detail(cx: &Cx) -> Result<impl View> {
     let id = *issue_id(cx)?;
     let issue = find_issue(id, sample_issues()).ok_or_not_found()?;
     let status = issue.status();
     Ok(view! {
-        <!DOCTYPE html>
-        <html>
-        <head>
-        <title>"Issue Tracker: Issue " (id)</title>
-        </head>
-        <body>
-        header()
         <h1>"Issue #" (issue.id)</h1>
         <h2>(&issue.title)</h2>
         <b>(&issue.description)</b>
         <p>"Status:" (status)</p>
-        </body>
-        </html>
     })
 }

@@ -1,9 +1,11 @@
 use topcoat::router::Router;
-use topcoat_3::pages::{home, about, issue_detail};
+use topcoat_4::pages::{home, about, issue_detail};
+use topcoat_4::layouts::{root_layout};
 
 #[tokio::main]
 async fn main() {
     let router = Router::builder()
+        .layout(root_layout)
         .page(home)
         .page(about)
         .page(issue_detail)

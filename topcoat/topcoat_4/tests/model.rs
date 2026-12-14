@@ -1,5 +1,5 @@
 use std::collections::HashSet;
-use topcoat_3::model::*;
+use topcoat_4::model::*;
 
 #[test]
 fn test_find_existing_issue() {
