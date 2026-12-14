@@ -2,7 +2,7 @@ use topcoat::{
     Result,
     context::Cx,
     metadata::{Metadata},
-    router::{Slot, layout},
+    router::{href, Slot, layout},
     view::{View, view},
 };
 
@@ -32,3 +32,21 @@ pub async fn root_layout(
         </html>
     })
 }
+
+#[layout("/issues")]
+pub async fn issues_layout(
+    cx: &Cx,
+    slot: Slot<'_>,
+) -> Result<impl View> {
+    Ok(view! {
+        <section>
+        <h2>"Issue Management"</h2>
+        (slot)
+        </section>
+        <p>
+        <a href=(href!(
+            crate::pages::home,
+        ))>"back to issues"</a>
+        </p>
+    })
+} 
