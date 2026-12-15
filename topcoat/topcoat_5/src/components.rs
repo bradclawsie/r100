@@ -19,5 +19,3 @@ pub async fn header(cx: &Cx) -> Result<impl View> {
         </p>
     })
 }
-
-

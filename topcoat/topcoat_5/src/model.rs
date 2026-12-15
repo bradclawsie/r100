@@ -53,3 +53,4 @@ pub fn sample_issues() -> Vec<Issue> {
 pub fn find_issue(id: u32, issues: &[Issue]) -> Option<&Issue> {
     issues.iter().find(|issue| issue.id == id)
 }
+

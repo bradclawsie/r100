@@ -7,6 +7,7 @@ use topcoat::{
 };
 
 use crate::model::{find_issue, sample_issues};
+use crate::state::{load_issue};
 
 path_param!(pub issue_id: u32 else bad_request);
 
@@ -50,8 +51,9 @@ pub async fn about(cx: &Cx) -> Result<impl View> {
 #[page("/issues/{issue_id}", with(
     Metadata::from_fn(async |cx| {
         let id = *issue_id(cx)?;
+        let issue = load_issue(cx, id).ok_or_not_found()?;
         Ok(Metadata::new()
-            .title(format!("Issue Tracker: Issue #{id}")))
+            .title(format!("Issue Tracker: Issue #{id} - {}", issue.title)))
     })
 ))]
 pub async fn issue_detail(cx: &Cx) -> Result<impl View> {
