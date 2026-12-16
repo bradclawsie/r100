@@ -2,7 +2,7 @@ use topcoat::{
     Result,
     context::{Cx, context},
     metadata::{Metadata},
-    router::{{error::RouterErrorExt}, href, page, path_param},
+    router::{href, page, path_param},
     view::{View, view},
 };
 
@@ -51,22 +51,20 @@ pub async fn about(cx: &Cx) -> Result<impl View> {
 #[page("/issues/{issue_id}", with(
     Metadata::from_fn(async |cx| {
         let id = *issue_id(cx)?;
-        let issue = load_issue(cx, id).ok_or_not_found()?;
+        let issue = load_issue(cx, id)?;
         Ok(Metadata::new()
             .title(format!("Issue Tracker: Issue #{id} - {}", issue.title)))
     })
 ))]
 pub async fn issue_detail(cx: &Cx) -> Result<impl View> {
     let id = *issue_id(cx)?;
-    let issue = load_issue(cx, id).ok_or_not_found()?;
+    let issue = load_issue(cx, id)?;
     let issue_id = issue.id;
-    let issue_title = issue.title.clone();
-    let issue_description = issue.description.clone();
     let status = issue.status();
     Ok(view! {
         <h1>"Issue #" (issue_id)</h1>
-        <h2>(issue_title)</h2>
-        <b>(issue_description)</b>
+        <h2>(&issue.title)</h2>
+        <b>(&issue.description)</b>
         <p>"Status:" (status)</p>
     })
 }

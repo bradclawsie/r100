@@ -7,11 +7,12 @@ pub struct Issue {
 }
 
 impl Issue {
-    pub fn status(&self) -> String {
+    pub fn status(&self) -> &'static str {
         if self.closed {
-            return "Closed".to_string();
+            "Closed"
+        } else {
+            "Open"
         }
-        "Open".to_string()
     }
 }
 
