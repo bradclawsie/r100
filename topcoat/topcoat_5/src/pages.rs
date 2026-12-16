@@ -1,19 +1,19 @@
 use topcoat::{
     Result,
-    context::Cx,
+    context::{Cx, context},
     metadata::{Metadata},
     router::{{error::RouterErrorExt}, href, page, path_param},
     view::{View, view},
 };
 
-use crate::model::{find_issue, sample_issues};
-use crate::state::{load_issue};
+use crate::state::{load_issue, AppState};
 
 path_param!(pub issue_id: u32 else bad_request);
 
 #[page("/")]
 pub async fn home(cx: &Cx) -> Result<impl View> {
-    let issues = sample_issues();
+    let state: &AppState = context(cx);
+    let issues = &state.issues;
     let open_issues = issues.iter().filter(|x| !x.closed).count();
     let closed_issues = issues.len() - open_issues;
     Ok(view! {
@@ -58,8 +58,7 @@ pub async fn about(cx: &Cx) -> Result<impl View> {
 ))]
 pub async fn issue_detail(cx: &Cx) -> Result<impl View> {
     let id = *issue_id(cx)?;
-    let issues = sample_issues();
-    let issue = find_issue(id, &issues).ok_or_not_found()?;
+    let issue = load_issue(cx, id).ok_or_not_found()?;
     let issue_id = issue.id;
     let issue_title = issue.title.clone();
     let issue_description = issue.description.clone();
