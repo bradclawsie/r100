@@ -51,14 +51,14 @@ pub async fn about(cx: &Cx) -> Result<impl View> {
 #[page("/issues/{issue_id}", with(
     Metadata::from_fn(async |cx| {
         let id = *issue_id(cx)?;
-        let issue = load_issue(cx, id)?;
+        let issue = load_issue(cx, id).await?;
         Ok(Metadata::new()
             .title(format!("Issue Tracker: Issue #{id} - {}", issue.title)))
     })
 ))]
 pub async fn issue_detail(cx: &Cx) -> Result<impl View> {
     let id = *issue_id(cx)?;
-    let issue = load_issue(cx, id)?;
+    let issue = load_issue(cx, id).await?;
     let issue_id = issue.id;
     let status = issue.status();
     Ok(view! {

@@ -48,6 +48,12 @@ pub fn sample_issues() -> Vec<Issue> {
             description: "descrption 4".to_string(),
             closed: false,
         },
+        Issue{
+            id: 5,
+            title: "issue 5".to_string(),
+            description: "descrption 5".to_string(),
+            closed: true,
+        },
     ]
 }
 
@@ -55,3 +61,55 @@ pub fn find_issue(id: u32, issues: &[Issue]) -> Option<&Issue> {
     issues.iter().find(|issue| issue.id == id)
 }
 
+#[derive(Clone)]
+pub struct Comment {
+    pub id: u32,
+    pub issue_id: u32,
+    pub author: String,
+    pub body: String,
+}
+
+pub fn sample_comments() -> Vec<Comment> {
+    vec![
+        Comment{
+            id: 0,
+            issue_id: 0,
+            author: "author0".to_string(),
+            body: "body0".to_string(),
+        },
+        Comment{
+            id: 1,
+            issue_id: 1,
+            author: "author1".to_string(),
+            body: "body1".to_string(),
+                },
+        Comment{
+            id: 2,
+            issue_id: 2,
+            author: "author2".to_string(),
+            body: "body2".to_string(),
+        },
+        Comment{
+            id: 3,
+            issue_id: 3,
+            author: "author3".to_string(),
+            body: "body3".to_string(),
+        },
+        Comment{
+            id: 4,
+            issue_id: 4,
+            author: "author4".to_string(),
+            body: "body4".to_string(),
+        },
+        Comment{
+            id: 5,
+            issue_id: 4,
+            author: "author5".to_string(),
+            body: "body5".to_string(),
+        },
+    ]
+}
+
+pub fn find_comments(issue_id: u32, comments: &[Comment]) -> Vec<&Comment> {
+    comments.iter().filter(|x| x.issue_id == issue_id).collect()
+}
