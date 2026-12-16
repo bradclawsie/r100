@@ -6,6 +6,7 @@ use topcoat::{
     view::{View, view},
 };
 
+use crate::components::{issue_content, issue_comments};
 use crate::state::{load_issue, AppState};
 
 path_param!(pub issue_id: u32 else bad_request);
@@ -58,13 +59,8 @@ pub async fn about(cx: &Cx) -> Result<impl View> {
 ))]
 pub async fn issue_detail(cx: &Cx) -> Result<impl View> {
     let id = *issue_id(cx)?;
-    let issue = load_issue(cx, id).await?;
-    let issue_id = issue.id;
-    let status = issue.status();
     Ok(view! {
-        <h1>"Issue #" (issue_id)</h1>
-        <h2>(&issue.title)</h2>
-        <b>(&issue.description)</b>
-        <p>"Status:" (status)</p>
+        issue_content(id: id)
+        issue_comments(issue_id: id)
     })
 }
