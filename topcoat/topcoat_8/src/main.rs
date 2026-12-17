@@ -2,6 +2,7 @@ use topcoat::router::Router;
 use topcoat_8::model::{sample_issues, sample_comments};
 use topcoat_8::pages::{home, about, issue_detail};
 use topcoat_8::layouts::{root_layout, issues_layout};
+use topcoat_8::routes::{create_comment};
 use topcoat_8::state::{AppState};
 
 use std::sync::Mutex;
@@ -20,6 +21,7 @@ async fn main() {
         .page(home)
         .page(about)
         .page(issue_detail)
+        .route(create_comment)
         .build();
 
     topcoat::start(router).await.unwrap();
