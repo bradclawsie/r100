@@ -42,7 +42,7 @@ pub async fn issue_comments(
     cx: &Cx,
     issue_id: u32,
 ) -> Result<impl View> {
-    let comments= load_comments(cx, issue_id).await;
+    let comments= load_comments(cx, issue_id).await?;
     Ok(view!{
         if comments.is_empty() {
             <p>"no comments for this issue"</p>

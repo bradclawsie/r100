@@ -3,7 +3,7 @@ use topcoat::{
     context::{Cx, context},
     metadata::{Metadata},
     router::{href, page, path_param},
-    view::{View, view},
+    view::{error_boundary, suspense, View, view},
 };
 
 use crate::components::{issue_content, issue_comments};
@@ -61,6 +61,20 @@ pub async fn issue_detail(cx: &Cx) -> Result<impl View> {
     let id = *issue_id(cx)?;
     Ok(view! {
         issue_content(id: id)
-        issue_comments(issue_id: id)
+    
+        error_boundary(
+            fallback: |error| {
+                Ok(view! {
+                    <p>"Failed to load comments: " (error.to_string())</p>
+                })
+            },
+            suspense(
+                fallback: view! {
+                    <p>"loading comments..."</p>
+                },
+                issue_comments(issue_id: id)
+            )
+        )
     })
 }
+
