@@ -64,10 +64,13 @@ pub async fn issue_detail(cx: &Cx) -> Result<impl View> {
     
         error_boundary(
             fallback: |error| {
+                eprintln!("Failed to load comments: {error}");
+
                 Ok(view! {
-                    <p>"Failed to load comments: " (error.to_string())</p>
+                    <p>"Comments are temporarily unavailable."</p>
                 })
             },
+            
             suspense(
                 fallback: view! {
                     <p>"loading comments..."</p>
