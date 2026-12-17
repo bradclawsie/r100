@@ -44,7 +44,9 @@ pub async fn issue_comments(
 ) -> Result<impl View> {
     let comments= load_comments(cx, issue_id).await;
     Ok(view!{
-        if !comments.is_empty() {
+        if comments.is_empty() {
+            <p>"no comments for this issue"</p>
+        } else {
             <ul>
             for comment in comments {
                 <li>
