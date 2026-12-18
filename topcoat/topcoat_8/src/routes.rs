@@ -8,6 +8,8 @@ use topcoat::{
     },
 };
 
+use crate::model::NewComment;
+
 #[route(POST "/issues/{issue_id}/comments")]
 pub async fn create_comment(
     cx: &Cx,
