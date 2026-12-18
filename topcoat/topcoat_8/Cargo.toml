@@ -6,4 +6,5 @@ edition = "2024"
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time"] }
+strum = { version = "0.26", features = ["derive"] }
 topcoat = "0.12.1"

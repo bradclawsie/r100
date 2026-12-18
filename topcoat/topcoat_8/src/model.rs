@@ -1,4 +1,5 @@
 use serde::Deserialize;
+use strum::Display;
 
 #[derive(Clone)]
 pub struct Issue {
@@ -116,8 +117,31 @@ pub fn find_comments(issue_id: u32, comments: &[Comment]) -> Vec<&Comment> {
     comments.iter().filter(|x| x.issue_id == issue_id).collect()
 }
 
+#[derive(Display)]
+pub enum CommentValidationError {
+    #[strum(serialize = "Malformed author")]
+    MalformedAuthor,
+    #[strum(serialize = "Malformed body")]
+    MalformedBody,
+}
+
+#[derive(Deserialize)]
+pub struct RawNewComment {
+    pub author: String,
+    pub body: String,
+}
+
 #[derive(Debug, Deserialize)]
+#[serde(try_from = "RawNewComment")]
 pub struct NewComment {
     pub author: String,
     pub body: String,
+}
+
+impl TryFrom<RawNewComment> for NewComment {
+    type Error = CommentValidationError;
+
+    fn try_from(raw: RawNewComment) -> Result<NewComment, Self::Error> {
+        Ok(NewComment{author: raw.author, body: raw.body})
+    }
 }
