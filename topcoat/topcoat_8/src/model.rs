@@ -142,6 +142,12 @@ impl TryFrom<RawNewComment> for NewComment {
     type Error = CommentValidationError;
 
     fn try_from(raw: RawNewComment) -> Result<NewComment, Self::Error> {
+        if raw.author.is_empty() || raw.author.len() > 80 {
+            return Err(CommentValidationError::MalformedAuthor)
+        }
+        if raw.body.is_empty() || raw.body.len() > 2000 {
+            return Err(CommentValidationError::MalformedBody)
+        }
         Ok(NewComment{author: raw.author, body: raw.body})
     }
 }
