@@ -117,7 +117,7 @@ pub fn find_comments(issue_id: u32, comments: &[Comment]) -> Vec<&Comment> {
     comments.iter().filter(|x| x.issue_id == issue_id).collect()
 }
 
-#[derive(Display)]
+#[derive(Debug, Display, PartialEq, Eq)]
 pub enum CommentValidationError {
     #[strum(serialize = "Malformed author")]
     MalformedAuthor,
@@ -149,5 +149,71 @@ impl TryFrom<RawNewComment> for NewComment {
             return Err(CommentValidationError::MalformedBody)
         }
         Ok(NewComment{author: raw.author, body: raw.body})
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_valid() {
+        let raw_min = RawNewComment{
+            author:"a".to_string(),
+            body:"b".to_string(),
+        };
+        let comment_min = NewComment::try_from(raw_min).unwrap();
+        assert_eq!(&comment_min.author, "a");
+        assert_eq!(&comment_min.body, "b");
+
+        let raw_max = RawNewComment{
+            author:"a".repeat(80).to_string(),
+            body:"b".repeat(2000).to_string(),
+        };
+        let comment_max = NewComment::try_from(raw_max).unwrap();
+        assert_eq!(&comment_max.author, &"a".repeat(80));
+        assert_eq!(&comment_max.body, &"b".repeat(2000));
+    }
+
+    #[test]
+    fn test_empty() {
+        let empty_author = RawNewComment{
+            author:"".to_string(),
+            body:"b".to_string(),
+        };
+        assert_eq!(
+            NewComment::try_from(empty_author).unwrap_err(),
+            CommentValidationError::MalformedAuthor
+        );
+
+        let empty_body = RawNewComment{
+            author:"a".to_string(),
+            body:"".to_string(),
+        };
+        assert_eq!(
+            NewComment::try_from(empty_body).unwrap_err(),
+            CommentValidationError::MalformedBody
+        );
+    }
+
+    #[test]
+    fn test_exceeds() {
+        let exceeds_author = RawNewComment{
+            author:"a".repeat(81).to_string(),
+            body:"b".to_string(),
+        };
+        assert_eq!(
+            NewComment::try_from(exceeds_author).unwrap_err(),
+            CommentValidationError::MalformedAuthor
+        );
+
+        let exceeds_body = RawNewComment{
+            author:"a".to_string(),
+            body:"b".repeat(2001).to_string(),
+        };
+        assert_eq!(
+            NewComment::try_from(exceeds_body).unwrap_err(),
+            CommentValidationError::MalformedBody
+        );
     }
 }
