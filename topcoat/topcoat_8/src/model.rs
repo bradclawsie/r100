@@ -127,28 +127,52 @@ pub enum CommentValidationError {
 
 #[derive(Deserialize)]
 pub struct RawNewComment {
-    pub author: String,
-    pub body: String,
+    author: String,
+    body: String,
+}
+
+impl RawNewComment {
+    pub fn author(&self) -> &str {
+        &self.author
+    }
+
+    pub fn body(&self) -> &str {
+        &self.body
+    }
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(try_from = "RawNewComment")]
 pub struct NewComment {
-    pub author: String,
-    pub body: String,
+    author: String,
+    body: String,
+}
+
+impl NewComment {
+    pub fn author(&self) -> &str {
+        &self.author
+    }
+
+    pub fn body(&self) -> &str {
+        &self.body
+    }
 }
 
 impl TryFrom<RawNewComment> for NewComment {
     type Error = CommentValidationError;
 
     fn try_from(raw: RawNewComment) -> Result<NewComment, Self::Error> {
-        if raw.author.is_empty() || raw.author.len() > 80 {
+        let author = raw.author().trim();
+        let body = raw.body().trim();
+
+        if author.is_empty() || author.chars().count() > 80 {
             return Err(CommentValidationError::MalformedAuthor)
         }
-        if raw.body.is_empty() || raw.body.len() > 2000 {
+        if body.is_empty() || body.chars().count() > 2000 {
             return Err(CommentValidationError::MalformedBody)
         }
-        Ok(NewComment{author: raw.author, body: raw.body})
+
+        Ok(NewComment{author: author.to_string(), body: body.to_string()})
     }
 }
 
@@ -163,16 +187,27 @@ mod tests {
             body:"b".to_string(),
         };
         let comment_min = NewComment::try_from(raw_min).unwrap();
-        assert_eq!(&comment_min.author, "a");
-        assert_eq!(&comment_min.body, "b");
+        assert_eq!(&comment_min.author(), &"a");
+        assert_eq!(&comment_min.body(), &"b");
 
         let raw_max = RawNewComment{
             author:"a".repeat(80).to_string(),
             body:"b".repeat(2000).to_string(),
         };
         let comment_max = NewComment::try_from(raw_max).unwrap();
-        assert_eq!(&comment_max.author, &"a".repeat(80));
-        assert_eq!(&comment_max.body, &"b".repeat(2000));
+        assert_eq!(&comment_max.author(), &"a".repeat(80));
+        assert_eq!(&comment_max.body(), &"b".repeat(2000));
+    }
+
+    #[test]
+    fn test_trimmed() {
+        let raw_trimmed = RawNewComment{
+            author:" a ".to_string(),
+            body:" b ".to_string(),
+        };
+        let comment_trimmed = NewComment::try_from(raw_trimmed).unwrap();
+        assert_eq!(&comment_trimmed.author(), &"a");
+        assert_eq!(&comment_trimmed.body(), &"b");
     }
 
     #[test]
