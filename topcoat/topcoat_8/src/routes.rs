@@ -21,10 +21,10 @@ pub async fn create_comment(
 ) -> Result<SeeOther> {
     let id = *issue_id(cx)?;
     let _issue = load_issue(cx, id).await?;
-    let state: &AppState = context(cx);
-    let mut comments = state.comments.lock().unwrap();
+    let state: &AppState = context(cx); 
 
     {
+        let mut comments = state.comments.lock().unwrap();
         let mut comment_id = comments.len() as u32;
         let map: HashMap<u32, bool> = comments
             .iter()

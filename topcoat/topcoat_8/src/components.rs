@@ -57,3 +57,24 @@ pub async fn issue_comments(
         }
     })
 }
+
+#[component]
+pub async fn comment_form(
+    cx: &Cx,
+    id: u32,
+) -> Result<impl View> {
+    Ok(view! {
+        <form method="post" action=(href!(
+            crate::routes::create_comment,
+            crate::pages::issue_id: id
+        ))>
+            <label for="author">"Author"</label>
+            <input type="text" id="author" name="author" required="true" />
+
+            <label for="body">"Comment"</label>
+            <textarea id="body" name="body" required="true"></textarea>
+
+            <button type="submit">"Add comment"</button>
+        </form>
+    })
+}

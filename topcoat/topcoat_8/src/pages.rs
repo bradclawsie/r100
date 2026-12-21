@@ -6,7 +6,7 @@ use topcoat::{
     view::{error_boundary, suspense, View, view},
 };
 
-use crate::components::{issue_content, issue_comments};
+use crate::components::{issue_content, issue_comments, comment_form};
 use crate::state::{load_issue, AppState};
 
 path_param!(pub issue_id: u32 else bad_request);
@@ -78,6 +78,8 @@ pub async fn issue_detail(cx: &Cx) -> Result<impl View> {
                 issue_comments(issue_id: id)
             )
         )
+
+        comment_form(id: id)
     })
 }
 
