@@ -19,8 +19,14 @@ pub async fn read_sensor(
     sensor_id: u32,
     delay: Duration,
 ) -> Reading {
+    eprintln!("Begin reading sensor.");
     sleep(delay).await;
-    Reading::new(sensor_id, 20.0)
+    eprintln!("Complete reading sensor.");
+    match sensor_id {
+        1 => Reading::new(sensor_id, 21.0),
+        5 => Reading::new(sensor_id, 25.0),
+        _ => Reading::new(sensor_id, 0.0),
+    }
 }
 
 #[cfg(test)]
@@ -31,12 +37,32 @@ mod tests {
 
     #[tokio::test]
     async fn test_read_sensor() {
-        let before = Instant::now();
-        let reading = read_sensor(1,Duration::from_millis(100)).await;
-        let after = Instant::now();
+        eprintln!("Creating future.");
+        let handle = read_sensor(1, Duration::from_millis(500));
+        eprintln!("Future created.");
+        eprintln!("Awaiting future.");
+        let reading = handle.await;
+        eprintln!("{}:{}", reading.sensor_id, reading.temperature);
+        assert_eq!(reading, Reading{sensor_id:1,temperature:21.0});
+    }
+    
+    #[tokio::test]
+    async fn test_read_sensor_duration() {
+        let before1 = Instant::now();
+        let reading1 = read_sensor(1,Duration::from_millis(100)).await;
+        let after1 = Instant::now();
         
-        assert_eq!(reading.sensor_id, 1);
-        assert_eq!(reading.temperature, 20.0);
-        assert!(after - before >= Duration::from_millis(100));
+        assert_eq!(reading1.sensor_id, 1);
+        assert_eq!(reading1.temperature, 21.0);
+        assert!(after1 - before1 >= Duration::from_millis(100));
+
+        let before5 = Instant::now();
+        let reading5 = read_sensor(5, Duration::from_millis(20)).await;
+        let after5 = Instant::now();
+
+        assert_eq!(reading5.sensor_id, 5);
+        assert_eq!(reading5.temperature, 25.0);
+        assert!(after5 - before5 >= Duration::from_millis(20));
+
     }
 }
