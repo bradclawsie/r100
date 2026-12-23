@@ -1,5 +1,5 @@
 use tokio::time::Duration;
-use tokio_1::sensor::{read_sensor};
+use tokio_1::sensor::read_sensor;
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {

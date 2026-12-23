@@ -8,17 +8,14 @@ pub struct Reading {
 
 impl Reading {
     pub fn new(sensor_id: u32, temperature: f64) -> Self {
-        Self{
+        Self {
             sensor_id,
             temperature,
         }
-    } 
+    }
 }
 
-pub async fn read_sensor(
-    sensor_id: u32,
-    delay: Duration,
-) -> Reading {
+pub async fn read_sensor(sensor_id: u32, delay: Duration) -> Reading {
     eprintln!("Begin reading sensor.");
     sleep(delay).await;
     eprintln!("Complete reading sensor.");
@@ -39,15 +36,21 @@ mod tests {
         eprintln!("Awaiting future.");
         let reading = future.await;
         eprintln!("{}:{}", reading.sensor_id, reading.temperature);
-        assert_eq!(reading, Reading{sensor_id:1,temperature:21.0});
+        assert_eq!(
+            reading,
+            Reading {
+                sensor_id: 1,
+                temperature: 21.0
+            }
+        );
     }
-    
+
     #[tokio::test]
     async fn test_read_sensor_duration() {
         let before1 = Instant::now();
-        let reading1 = read_sensor(1,Duration::from_millis(100)).await;
+        let reading1 = read_sensor(1, Duration::from_millis(100)).await;
         let after1 = Instant::now();
-        
+
         assert_eq!(reading1.sensor_id, 1);
         assert_eq!(reading1.temperature, 21.0);
         assert!(after1 - before1 >= Duration::from_millis(100));
