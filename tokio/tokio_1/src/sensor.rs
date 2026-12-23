@@ -22,11 +22,7 @@ pub async fn read_sensor(
     eprintln!("Begin reading sensor.");
     sleep(delay).await;
     eprintln!("Complete reading sensor.");
-    match sensor_id {
-        1 => Reading::new(sensor_id, 21.0),
-        5 => Reading::new(sensor_id, 25.0),
-        _ => Reading::new(sensor_id, 0.0),
-    }
+    Reading::new(sensor_id, sensor_id as f64 + 20.0)
 }
 
 #[cfg(test)]
@@ -38,10 +34,10 @@ mod tests {
     #[tokio::test]
     async fn test_read_sensor() {
         eprintln!("Creating future.");
-        let handle = read_sensor(1, Duration::from_millis(500));
+        let future = read_sensor(1, Duration::from_millis(500));
         eprintln!("Future created.");
         eprintln!("Awaiting future.");
-        let reading = handle.await;
+        let reading = future.await;
         eprintln!("{}:{}", reading.sensor_id, reading.temperature);
         assert_eq!(reading, Reading{sensor_id:1,temperature:21.0});
     }
@@ -63,6 +59,5 @@ mod tests {
         assert_eq!(reading5.sensor_id, 5);
         assert_eq!(reading5.temperature, 25.0);
         assert!(after5 - before5 >= Duration::from_millis(20));
-
     }
 }
