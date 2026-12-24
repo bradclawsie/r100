@@ -26,18 +26,16 @@ pub async fn read_all_sensors(
     sensors: Vec<(u32, Duration)>,
 ) -> Result<Vec<Reading>, tokio::task::JoinError> {
     let mut handles = Vec::new();
-    
+
     for pair in &sensors {
-        handles.push(tokio::spawn(
-            read_sensor(pair.0, pair.1)
-        ));
+        handles.push(tokio::spawn(read_sensor(pair.0, pair.1)));
     }
 
     let mut readings = Vec::new();
     for handle in handles {
         readings.push(handle.await?);
     }
-    
+
     Ok(readings)
 }
 
@@ -90,5 +88,29 @@ mod tests {
         let _handle = tokio::spawn(async move {
             println!("{}", name);
         });
+    }
+
+    #[tokio::test]
+    async fn test_read_all_sensors_empty() {
+        assert!(read_all_sensors(vec![]).await.unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn test_read_all_sensors_many() {
+        let readings = read_all_sensors(vec![
+            (1, Duration::from_millis(1000)),
+            (2, Duration::from_millis(500)),
+            (3, Duration::from_millis(750)),
+        ])
+        .await
+        .unwrap();
+        assert_eq!(
+            readings,
+            vec![
+                Reading::new(1, 21.0),
+                Reading::new(2, 22.0),
+                Reading::new(3, 23.0),
+            ],
+        )
     }
 }
