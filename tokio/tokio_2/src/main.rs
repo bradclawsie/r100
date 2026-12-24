@@ -1,4 +1,4 @@
-use tokio::time::{Duration, sleep};
+use tokio::time::{Duration, Instant, sleep};
 use tokio_2::sensor::{read_all_sensors, read_sensor};
 
 #[tokio::main(flavor = "current_thread")]
@@ -13,6 +13,7 @@ async fn main() {
     eprintln!("{}:{}", reading_a.sensor_id, reading_a.temperature);
 
     eprintln!("Assignment B.");
+    let before_b = Instant::now();
     let _readings_b = read_all_sensors(vec![
         (1, Duration::from_millis(1000)),
         (2, Duration::from_millis(500)),
@@ -20,4 +21,7 @@ async fn main() {
     ])
     .await
     .unwrap();
+    let after_b = Instant::now();
+    assert!(after_b - before_b < Duration::from_millis(1100));
+    eprintln!("Elapsed time: {:?}", after_b - before_b);
 }

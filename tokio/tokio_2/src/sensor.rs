@@ -85,10 +85,11 @@ mod tests {
     async fn test_assignnent_c() {
         let name = String::from("temperature sensor");
 
-        let _handle = tokio::spawn(async move {
+        let handle = tokio::spawn(async move {
             println!("{}", name);
-        })
-        .await;
+        });
+
+        handle.await.expect("Task failed");
     }
 
     #[tokio::test]
