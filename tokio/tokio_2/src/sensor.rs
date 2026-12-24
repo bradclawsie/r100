@@ -87,7 +87,8 @@ mod tests {
 
         let _handle = tokio::spawn(async move {
             println!("{}", name);
-        });
+        })
+        .await;
     }
 
     #[tokio::test]
@@ -98,9 +99,9 @@ mod tests {
     #[tokio::test]
     async fn test_read_all_sensors_many() {
         let readings = read_all_sensors(vec![
-            (1, Duration::from_millis(1000)),
-            (2, Duration::from_millis(500)),
-            (3, Duration::from_millis(750)),
+            (1, Duration::from_millis(100)),
+            (2, Duration::from_millis(50)),
+            (3, Duration::from_millis(75)),
         ])
         .await
         .unwrap();
