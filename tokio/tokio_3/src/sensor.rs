@@ -43,18 +43,18 @@ mod tests {
     #[tokio::test]
     async fn test_read_valid_sensor() {
         assert_eq!(
-            tokio::try_join!(read_sensor_checked(1, Duration::from_millis(0))),
-            Ok((Reading {
+            read_sensor_checked(1, Duration::ZERO).await,
+            Ok(Reading {
                 sensor_id: 1,
                 temperature: 21.0,
-            },))
+            },)
         );
     }
 
     #[tokio::test]
     async fn test_read_zero_sensor() {
         assert_eq!(
-            tokio::try_join!(read_sensor_checked(0, Duration::from_millis(0))),
+            read_sensor_checked(0, Duration::ZERO).await,
             Err(SensorError::Unavailable(0))
         );
     }
@@ -62,9 +62,9 @@ mod tests {
     #[tokio::test]
     async fn test_join() {
         let vs = [
-            (1, Duration::from_millis(0)),
-            (0, Duration::from_millis(0)),
-            (3, Duration::from_millis(0)),
+            (1, Duration::ZERO),
+            (0, Duration::ZERO),
+            (3, Duration::ZERO),
         ];
 
         assert_eq!(
@@ -89,7 +89,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_try_join_success() {
-        let vs = [(1, Duration::from_millis(0)), (3, Duration::from_millis(0))];
+        let vs = [(1, Duration::ZERO), (3, Duration::ZERO)];
 
         assert_eq!(
             tokio::try_join!(
@@ -111,7 +111,7 @@ mod tests {
 
     #[tokio::test]
     async fn test_try_join_error() {
-        let vs = [(1, Duration::from_millis(0)), (0, Duration::from_millis(0))];
+        let vs = [(1, Duration::ZERO), (0, Duration::ZERO)];
 
         assert_eq!(
             tokio::try_join!(
