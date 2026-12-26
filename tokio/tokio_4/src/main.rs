@@ -14,11 +14,9 @@ async fn main() {
     let rs = Arc::new(ReadingStore::new());
     let mut set = tokio::task::JoinSet::new();
 
-    for j in 0..=2 {
+    for item in sensor_delay {
         let rs_ref = Arc::clone(&rs);
-        set.spawn(
-            async move { rs_ref.insert(read_sensor(sensor_delay[j].0, sensor_delay[j].1).await) },
-        );
+        set.spawn(async move { rs_ref.insert(read_sensor(item.0, item.1).await) });
     }
 
     let before = Instant::now();
