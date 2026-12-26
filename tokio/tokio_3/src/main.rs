@@ -18,13 +18,16 @@ async fn main() {
     eprintln!("{:?}", elapsed_a_seq);
 
     let before_a_join = Instant::now();
-    let (_, _, _) = tokio::join!(
+    let (reading_a_0, reading_a_1, reading_a_2) = tokio::join!(
         read_sensor(vs_a[0].0, vs_a[0].1),
         read_sensor(vs_a[1].0, vs_a[1].1),
         read_sensor(vs_a[2].0, vs_a[2].1),
     );
     let elapsed_a_join = Instant::now() - before_a_join;
     eprintln!("{:?}", elapsed_a_join);
+    eprintln!("{:?}", reading_a_0);
+    eprintln!("{:?}", reading_a_1);
+    eprintln!("{:?}", reading_a_2);
 
     eprintln!("Assignment C.");
     eprintln!("Assignment C with join.");
