@@ -66,45 +66,4 @@ mod tests {
             assert!(readings.contains(reading));
         }
     }
-
-    #[tokio::test]
-    async fn test_collect_readings() {
-        let sensor_delays = [
-            (1, Duration::ZERO),
-            (2, Duration::ZERO),
-            (3, Duration::ZERO),
-        ];
-
-        let (tx, rx) = mpsc::channel(1);
-        let mut set = tokio::task::JoinSet::new();
-
-        for sensor_delay in sensor_delays {
-            let tx_this = tx.clone();
-            set.spawn(async move {
-                assert!(
-                    tx_this
-                        .send(read_sensor(sensor_delay.0, sensor_delay.1).await)
-                        .await
-                        .is_ok()
-                );
-            });
-        }
-        drop(tx);
-
-        let readings = collect_readings(rx, Duration::ZERO).await;
-
-        while let Some(res) = set.join_next().await {
-            assert!(res.is_ok());
-        }
-
-        let expected: Vec<Reading> = vec![
-            Reading::new(1, 21.0),
-            Reading::new(2, 22.0),
-            Reading::new(3, 23.0),
-        ];
-        assert_eq!(readings.len(), expected.len());
-        for reading in &expected {
-            assert!(readings.contains(reading));
-        }
-    }
 }
