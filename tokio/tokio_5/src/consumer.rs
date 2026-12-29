@@ -18,7 +18,7 @@ pub async fn collect_readings(
 mod tests {
     use super::*;
     use crate::producer::produce_reading;
-    use crate::sensor::{Reading, read_sensor};
+    use crate::sensor::Reading;
     use tokio::sync::mpsc;
     use tokio::time::Duration;
 

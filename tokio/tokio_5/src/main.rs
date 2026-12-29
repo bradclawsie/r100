@@ -29,9 +29,7 @@ async fn main() {
     let readings = collect_readings(rx, Duration::from_millis(500)).await;
 
     while let Some(res) = set.join_next().await {
-        if res.is_err() {
-            panic!("unable to join");
-        }
+        res.expect("producer task failed");
     }
 
     eprintln!("{:?}", Instant::now() - before);
