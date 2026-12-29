@@ -44,22 +44,11 @@ mod tests {
 
     #[tokio::test]
     async fn test_dropped_rx() {
-        let sensor_delays = [(1, Duration::ZERO)];
+        let (tx, rx) = mpsc::channel(1);
+        drop(rx);
 
-        let (tx, _) = mpsc::channel(1);
+        let result = produce_reading(1, Duration::ZERO, tx).await;
 
-        let mut set = tokio::task::JoinSet::new();
-
-        for sensor_delay in sensor_delays {
-            let tx_this = tx.clone();
-            set.spawn(async move {
-                assert!(
-                    produce_reading(sensor_delay.0, sensor_delay.1, tx_this)
-                        .await
-                        .is_err()
-                );
-            });
-        }
-        drop(tx);
+        assert!(result.is_err());
     }
 }

@@ -37,7 +37,36 @@ async fn test_readings() {
         Reading::new(3, 23.0),
     ];
     assert_eq!(readings.len(), expected.len());
-    for reading in &readings {
-        assert!(expected.contains(reading));
+    for reading in &expected {
+        assert!(readings.contains(reading));
     }
+}
+
+#[tokio::test]
+async fn test_dropped_tx() {
+    let sensor_delays = [
+        (1, Duration::ZERO),
+        (2, Duration::ZERO),
+        (3, Duration::ZERO),
+    ];
+
+    let (tx, rx) = mpsc::channel(3);
+
+    for sensor_delay in sensor_delays {
+        let tx_this = tx.clone();
+        produce_reading(sensor_delay.0, sensor_delay.1, tx_this)
+            .await
+            .unwrap();
+    }
+    drop(tx);
+
+    let readings = collect_readings(rx, Duration::ZERO).await;
+
+    let expected: Vec<Reading> = vec![
+        Reading::new(1, 21.0),
+        Reading::new(2, 22.0),
+        Reading::new(3, 23.0),
+    ];
+
+    assert_eq!(readings, expected);
 }
